@@ -18,10 +18,10 @@ int main() {
 
     std::vector<FireParticle> fire;
 
-    // Fire position - start at bottom center
+    
     sf::Vector2f firePos = {400, 500};
 
-    // Wood logs for campfire look
+
     sf::RectangleShape log1({80, 15});
     log1.setFillColor(sf::Color(100, 50, 0));
     log1.setPosition({360, 500});
@@ -41,13 +41,12 @@ int main() {
             if (event->is<sf::Event::Closed>())
                 window.close();
 
-            // Move fire with mouse
+
             if (auto* mouse = event->getIf<sf::Event::MouseMoved>()) {
                 firePos = {(float)mouse->position.x, (float)mouse->position.y};
             }
         }
 
-        // ===== SPAWN FIRE - 8 particles per frame =====
         for (int i = 0; i < 8; i++) {
             FireParticle p;
             // Start near center, small random offset
@@ -58,7 +57,7 @@ int main() {
             p.shape.setRadius(p.startSize);
             p.shape.setOrigin({p.startSize, p.startSize});
 
-            // Velocity: UP + slight sideways wiggle
+           
             float vx = (rand() % 60 - 30); // -30 to +30 sideways
             float vy = -(100 + rand() % 150); // -100 to -250 UP (negative = up)
             p.velocity = {vx, vy};
@@ -68,7 +67,7 @@ int main() {
             fire.push_back(p);
         }
 
-        // ===== UPDATE FIRE =====
+        
         for (int i = (int)fire.size() - 1; i >= 0; i--) {
             FireParticle& p = fire[i];
             p.life -= dt;
@@ -77,21 +76,19 @@ int main() {
                 continue;
             }
 
-            // Fire goes UP, and slows down as it rises
+            
             p.velocity.y -= 100 * dt; // accelerates up
             p.velocity.x += (rand() % 20 - 10) * dt; // flicker wiggle
 
             p.shape.move(p.velocity * dt);
 
-            // Life 1 -> 0
+        
             float t = p.life / p.maxLife; // 1 = just born, 0 = dead
 
-            // SHRINK as it dies
             float newSize = p.startSize * t;
             p.shape.setRadius(newSize);
             p.shape.setOrigin({newSize, newSize});
 
-            // COLOR: Yellow (born) -> Orange (middle) -> Dark Red (dying)
             sf::Color col;
             if (t > 0.6f) {
                 // Yellow to Orange
@@ -108,7 +105,7 @@ int main() {
         }
 
         window.clear(sf::Color(10, 10, 20));
-        // Draw logs only if fire is at campfire position - skip for mouse mode
+
         for (auto& p : fire) window.draw(p.shape);
         window.display();
     }
